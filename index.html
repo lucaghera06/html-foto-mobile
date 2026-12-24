@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Domus T91 — Statistiche sui giocatori e WhatsApp in un click per i centri padel</title>
+<meta name="description" content="Domus T91 trasforma le risposte dei giocatori in statistiche per il tuo centro padel. Con Pro apri la chat WhatsApp di chi ha dato il consenso.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Playfair+Display:wght@500;600&display=swap" rel="stylesheet">
+<style>
+/* ==========================================================
+   Domus T91 · homepage
+   Palette presa dal form T91: nero, lime, carta calda.
+   Il lime si usa solo per azioni e dettagli che servono.
+   ========================================================== */
+
+/* ---------- Token ---------- */
+:root {
+  --paper: #f4f3ef;
+  --card: #ffffff;
+  --ink: #0d0d0f;
+  --ink-soft: #55555a;
+  --rule: #d9d6cd;
+  --lime: #d4f53c;
+  --flag: #f6e27a;
+
+  --font-body: "DM Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-head: "Playfair Display", Georgia, serif;
+
+  --gap: 1.5rem;
+  --section-pad: clamp(3.5rem, 8vw, 6.5rem);
+  --wrap: 72rem;
+  --radius-s: 6px;   /* foto, campi, dettagli */
+  --radius-m: 14px;  /* pulsanti */
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #0d0d0f; --card: #17171a; --ink: #f4f3ef; --ink-soft: #a5a39c; --rule: #2c2c31;
+  }
+}
+:root[data-theme="dark"] {
+  --paper: #0d0d0f; --card: #17171a; --ink: #f4f3ef; --ink-soft: #a5a39c; --rule: #2c2c31;
+}
+
+/* ---------- Base ---------- */
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 7rem; }
+body {
+  margin: 0;
+  padding-top: env(safe-area-inset-top, 0);
+  background: var(--paper);
+  color: var(--ink);
+  font: 1.0625rem/1.6 var(--font-body);
+  -webkit-font-smoothing: antialiased;
+}
+h1, h2, h3, p, figure, blockquote, dl, dd { margin: 0; }
+ul, ol { margin: 0; padding: 0; list-style: none; }
+a { color: inherit; }
+img { display: block; max-width: 100%; }
+:focus-visible { outline: 3px solid var(--lime); outline-offset: 3px; box-shadow: 0 0 0 6px #0d0d0f; }
+
+h1, h2 { font-family: var(--font-head); font-weight: 600; line-height: 1.1; text-wrap: balance; }
+h2 { font-size: clamp(1.875rem, 4.5vw, 2.75rem); }
+h3 { font-size: 1.1875rem; line-height: 1.3; margin-bottom: .4rem; }
+
+.wrap { width: min(var(--wrap), calc(100% - 2.5rem)); margin-inline: auto; }
+.muted { color: var(--ink-soft); }
+.todo { background: var(--flag); color: #2b2200; font-size: .75rem; font-weight: 700; padding: .1rem .4rem; border-radius: 4px; white-space: nowrap; }
+.skip { position: absolute; left: -999px; top: .5rem; padding: .6rem 1rem; background: var(--lime); color: #000; z-index: 100; }
+.skip:focus { left: .5rem; }
+
+/* ---------- Pulsanti ---------- */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-height: 3rem; padding: .7rem 1.4rem;
+  border: 2px solid var(--ink); border-radius: var(--radius-m);
+  background: var(--ink); color: var(--paper);
+  font: 700 1rem var(--font-body); text-decoration: none; cursor: pointer;
+}
+.btn:hover { opacity: .88; }
+.btn--lime { background: var(--lime); border-color: var(--lime); color: #0d0d0f; }
+.btn--ghost { background: transparent; border-color: currentColor; color: inherit; }
+
+/* ---------- Header ---------- */
+.site-header { position: sticky; top: env(safe-area-inset-top, 0); z-index: 50; background: var(--paper); border-bottom: 1px solid var(--rule); }
+.site-header__bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .25rem 1rem; padding-block: .6rem; }
+.brand img { height: 52px; width: auto; max-width: 240px; }
+.site-nav { order: 3; width: 100%; display: flex; gap: 1.5rem; overflow-x: auto; font-size: .95rem; font-weight: 500; }
+.site-nav a { padding: .4rem 0; color: var(--ink-soft); text-decoration: none; white-space: nowrap; }
+.site-nav a:hover { color: var(--ink); text-decoration: underline; text-underline-offset: 4px; }
+@media (min-width: 820px) {
+  .brand img { height: 68px; max-width: 300px; }
+  .site-nav { order: 0; width: auto; overflow: visible; }
+}
+/* il logo SVG è nero: nel tema scuro lo rendiamo bianco */
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .brand img { filter: brightness(0) invert(1); } }
+:root[data-theme="dark"] .brand img { filter: brightness(0) invert(1); }
+
+/* ---------- Foto ---------- */
+.photo { position: relative; overflow: hidden; border-radius: var(--radius-s); background: #17171a; }
+.photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.photo--wide { aspect-ratio: 21 / 9; }
+.photo--std { aspect-ratio: 4 / 3; }
+@media (max-width: 600px) { .photo--wide { aspect-ratio: 4 / 3; } }
+/* segnaposto: sparisce da solo quando dentro metti un <img> */
+.photo--todo { display: grid; place-items: center; padding: 1.25rem; border: 2px dashed #8a9a2e; color: #d9d9dc; text-align: center; font-size: .9rem; }
+.photo--todo b { display: block; margin-bottom: .25rem; color: var(--lime); }
+
+/* ---------- Hero ---------- */
+.hero { position: relative; isolation: isolate; background: #0d0d0f; color: #fff; padding-block: clamp(3rem, 8vw, 6rem) 0; }
+.hero__bg { position: absolute; inset: 0; z-index: -1; }
+.hero__bg img { width: 100%; height: 100%; object-fit: cover; }
+.hero__bg::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(10,10,12,.8), rgba(10,10,12,.55) 45%, rgba(10,10,12,.92)); }
+.hero h1 { font-size: clamp(2.25rem, 6.5vw, 4.25rem); max-width: 15em; }
+.hero__lead { max-width: 36rem; margin-top: 1.25rem; font-size: 1.1875rem; color: #d9d9dc; }
+.hero__actions { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: 2rem; }
+.hero__note { margin-top: 1rem; font-size: .9rem; color: #a5a39c; }
+.hero .btn--ghost { border-color: rgba(255,255,255,.5); }
+
+/* Anteprima dashboard: sta a cavallo tra hero e sezione successiva */
+.dash { position: relative; margin: 3.5rem 0 -4.5rem; padding: 1.25rem; background: var(--card); color: var(--ink); border-radius: var(--radius-m); box-shadow: 0 24px 60px rgba(0,0,0,.4); }
+.dash__top { display: flex; justify-content: space-between; align-items: center; gap: 1rem; font-size: .9rem; font-weight: 700; margin-bottom: 1rem; }
+.dash__demo { padding: .15rem .6rem; border-radius: 99px; background: var(--lime); color: #0d0d0f; font-size: .75rem; }
+.dash__grid { display: grid; gap: 1rem; }
+@media (min-width: 760px) { .dash { padding: 1.5rem; } .dash__grid { grid-template-columns: 1fr 1.1fr; } }
+.dash__kpis { display: flex; gap: 1.5rem; padding-bottom: 1rem; margin-bottom: 1rem; border-bottom: 1px solid var(--rule); }
+.dash__kpis b { display: block; font: 600 1.75rem/1 var(--font-head); font-variant-numeric: lining-nums; }
+.dash__kpis span { font-size: .8rem; color: var(--ink-soft); }
+.dash__bars { display: grid; gap: .55rem; font-size: .85rem; color: var(--ink-soft); }
+.dash__bars div { display: grid; grid-template-columns: 6.5rem 1fr; align-items: center; gap: .75rem; }
+.dash__bars i { display: block; height: .75rem; border-radius: 3px; background: var(--ink); }
+.dash__players li { display: flex; justify-content: space-between; align-items: center; gap: .75rem; padding: .7rem 0; border-bottom: 1px solid var(--rule); font-size: .9rem; }
+.dash__players li:last-child { border: 0; }
+.dash__players small { display: block; font-size: .78rem; color: var(--ink-soft); }
+.dash__wa { padding: .4rem .8rem; border-radius: 99px; background: #25d366; color: #06240f; font-size: .75rem; font-weight: 700; white-space: nowrap; }
+
+/* ---------- Sezioni ---------- */
+.section { padding-block: var(--section-pad); }
+.section--tint { background: var(--card); border-block: 1px solid var(--rule); }
+.section--first { padding-top: calc(var(--section-pad) + 4.5rem); } /* spazio per la dashboard che sporge */
+.section__head { max-width: 40rem; margin-bottom: 2.5rem; }
+.section__head p { margin-top: .9rem; color: var(--ink-soft); }
+@media (min-width: 900px) {
+  .split { display: grid; grid-template-columns: 1fr 1.6fr; gap: 4rem; align-items: start; }
+  .split .section__head { margin-bottom: 0; position: sticky; top: 8rem; }
+}
+
+/* Problemi: elenco con filetti, non card */
+.issues { margin-top: 2rem; border-top: 1px solid var(--ink); }
+.issues li { display: grid; gap: .25rem 2rem; padding: 1.25rem 0; border-bottom: 1px solid var(--rule); }
+@media (min-width: 760px) { .issues li { grid-template-columns: 1fr 1.4fr; } }
+.issues h3 { margin: 0; }
+.issues p { color: var(--ink-soft); }
+
+/* Passi: qui l'ordine conta */
+.steps { display: grid; gap: 2.5rem var(--gap); counter-reset: passo; }
+@media (min-width: 820px) { .steps { grid-template-columns: repeat(3, 1fr); } }
+.steps li { counter-increment: passo; }
+.steps .photo { margin-bottom: 1rem; }
+.steps h3::before { content: "Passo " counter(passo); display: block; margin-bottom: .15rem; font: 500 .85rem var(--font-body); color: var(--ink-soft); }
+.steps p { color: var(--ink-soft); }
+
+/* Tab per ruolo */
+.tabs { display: flex; flex-wrap: wrap; gap: .5rem; margin-bottom: 1.5rem; }
+.tab { min-height: 3rem; padding: .5rem 1.1rem; border: 2px solid var(--rule); border-radius: var(--radius-m); background: transparent; color: var(--ink); font: 700 .95rem var(--font-body); cursor: pointer; }
+.tab[aria-selected="true"] { border-color: var(--ink); background: var(--ink); color: var(--paper); }
+.benefits { display: grid; gap: 1.25rem var(--gap); }
+@media (min-width: 760px) { .benefits { grid-template-columns: repeat(3, 1fr); } }
+.benefits li { padding-top: 1rem; border-top: 2px solid var(--ink); }
+.benefits b { display: block; margin-bottom: .25rem; }
+.benefits span { color: var(--ink-soft); }
+
+/* Recensioni e dati */
+.quotes { display: grid; gap: 2rem var(--gap); }
+@media (min-width: 820px) { .quotes { grid-template-columns: repeat(3, 1fr); } }
+.quotes blockquote { font: 500 1.375rem/1.35 var(--font-head); }
+.quotes figcaption { margin-top: .75rem; font-size: .95rem; color: var(--ink-soft); }
+.facts { display: grid; gap: 1rem var(--gap); margin-top: 3rem; padding-top: 1.5rem; border-top: 1px solid var(--rule); }
+@media (min-width: 820px) { .facts { grid-template-columns: repeat(3, 1fr); } }
+.facts dt { font-weight: 700; }
+.facts dd { color: var(--ink-soft); font-size: .95rem; }
+
+/* Piani */
+.plans { display: grid; border: 2px solid var(--ink); border-radius: var(--radius-m); overflow: hidden; }
+@media (min-width: 760px) { .plans { grid-template-columns: 1fr 1fr; } }
+.plan { display: flex; flex-direction: column; gap: 1rem; padding: 2rem; }
+.plan--pro { background: #0d0d0f; color: #fff; }
+.plan--pro .muted { color: #c9c9cc; }
+.plan__price { font: 600 2.75rem/1 var(--font-head); font-variant-numeric: lining-nums; }
+.plan__price small { font: 400 1rem var(--font-body); }
+.plan ul { display: grid; gap: .6rem; flex: 1; }
+.plan li { padding-left: 1.5rem; position: relative; }
+.plan li::before { content: "✓"; position: absolute; left: 0; font-weight: 700; }
+.plan--pro li::before { color: var(--lime); }
+.plans__note { margin-top: 1rem; font-size: .95rem; color: var(--ink-soft); }
+
+/* FAQ */
+.faq { max-width: 46rem; }
+.faq details { border-bottom: 1px solid var(--rule); }
+.faq summary { position: relative; padding: 1.2rem 2.5rem 1.2rem 0; font-weight: 700; font-size: 1.125rem; cursor: pointer; list-style: none; }
+.faq summary::-webkit-details-marker { display: none; }
+.faq summary::after { content: "+"; position: absolute; right: .25rem; top: .9rem; font-size: 1.75rem; font-weight: 400; }
+.faq details[open] summary::after { content: "−"; }
+.faq p { padding-bottom: 1.25rem; color: var(--ink-soft); }
+
+/* Contatti */
+.contact { background: #0d0d0f; color: #fff; }
+.contact .section__head p { color: #c9c9cc; }
+.contact__grid { display: grid; gap: 2.5rem; }
+@media (min-width: 860px) { .contact__grid { grid-template-columns: 1fr 1fr; align-items: start; } }
+.contact .photo { margin-top: 2rem; }
+.form { display: grid; gap: 1rem; padding: 1.5rem; border-radius: var(--radius-m); background: var(--paper); color: #0d0d0f; }
+.form label { display: grid; gap: .35rem; font-weight: 700; font-size: .95rem; }
+.form input { min-height: 3.25rem; padding: .7rem .9rem; border: 2px solid #d9d6cd; border-radius: var(--radius-s); background: #fff; color: #0d0d0f; font: 1.0625rem var(--font-body); }
+.form .btn { background: #0d0d0f; color: #fff; }
+.form__status { font-size: .9rem; color: #55555a; }
+
+.site-footer { padding-block: 1.75rem; border-top: 1px solid var(--rule); font-size: .9rem; color: var(--ink-soft); }
+
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+</style>
+</head>
+<body>
+<!--
+  FOTO DA SOSTITUIRE: ogni segnaposto è una <figure class="photo photo--todo">.
+  Per metterci la foto, sostituisci il contenuto della figure con:
+  <img src="nome-file.jpeg" alt="descrizione di cosa si vede" loading="lazy">
+-->
+<a class="skip" href="#main">Vai al contenuto</a>
+
+<header class="site-header">
+  <div class="wrap site-header__bar">
+    <a class="brand" href="#top" aria-label="Domus T91, inizio pagina"><img src="t91-domus-logo.svg" alt="Domus T91"></a>
+    <nav class="site-nav" aria-label="Principale">
+      <a href="#come-funziona">Come funziona</a>
+      <a href="#per-chi">Per chi è</a>
+      <a href="#piani">Piani</a>
+      <a href="#faq">FAQ</a>
+    </nav>
+    <a class="btn" href="#contatti">Contattaci</a>
+  </div>
+</header>
+
+<main id="main">
+
+  <!-- Hero -->
+  <section class="hero" id="top">
+    <figure class="hero__bg"><img src="campo.jpeg" alt=""></figure>
+    <div class="wrap">
+      <h1>Sai chi vuole giocare nel tuo centro, e lo contatti con un click.</h1>
+      <p class="hero__lead">Domus T91 trasforma le risposte dei giocatori in statistiche leggibili. Con il piano Pro apri la chat WhatsApp di chi ha dato il consenso.</p>
+      <div class="hero__actions">
+        <a class="btn btn--lime" href="#contatti">Contattaci</a>
+        <a class="btn btn--ghost" href="#piani">Parti gratis</a>
+      </div>
+      <p class="hero__note">Il piano Free costa €0. Pro si attiva quando ti serve il ricontatto.</p>
+
+      <div class="dash" role="img" aria-label="Anteprima della dashboard con dati dimostrativi: numero di giocatori, fasce orarie preferite, elenco giocatori con pulsante WhatsApp">
+        <div class="dash__top"><span>Area club · Giocatori</span><span class="dash__demo">Dati demo</span></div>
+        <div class="dash__grid">
+          <div>
+            <div class="dash__kpis">
+              <div><b>1.284</b><span>giocatori</span></div>
+              <div><b>312</b><span>cercano match</span></div>
+              <div><b>+48</b><span>ultimi 30 giorni</span></div>
+            </div>
+            <div class="dash__bars">
+              <div>Sera<i style="width:86%"></i></div>
+              <div>Weekend<i style="width:64%"></i></div>
+              <div>Pausa pranzo<i style="width:28%"></i></div>
+              <div>Turni<i style="width:18%"></i></div>
+            </div>
+          </div>
+          <ul class="dash__players">
+            <li><span>M.R. · 3–4.5 Intermedio<small>Sera, 20:00–22:00 · consenso sì</small></span><span class="dash__wa">Apri su WhatsApp</span></li>
+            <li><span>S.B. · 4.6–7 Avanzato<small>Weekend · consenso sì</small></span><span class="dash__wa">Apri su WhatsApp</span></li>
+            <li><span>L.T. · 1.6–2.9 Dilettante<small>Sera, 19:00–21:00 · consenso sì</small></span><span class="dash__wa">Apri su WhatsApp</span></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Problema -->
+  <section class="section section--first" id="problema">
+    <div class="wrap">
+      <div class="section__head">
+        <h2>Oggi la segreteria lavora con fogli, chat e memoria</h2>
+        <p>Non c'è un concorrente diretto: il confronto è con il modo in cui si fa adesso.</p>
+      </div>
+      <figure class="photo photo--wide"><img src="segreteria.jpeg" alt="La segreteria del centro T91 Domus" loading="lazy"></figure>
+      <ul class="issues">
+        <li><h3>Le preferenze sono sparse</h3><p>Livello, orari e tipo di partita stanno in chat, fogli e nella testa di chi sta al banco. Nessuno ha il quadro del club.</p></li>
+        <li><h3>Il campo vuoto si riempie a mano</h3><p>Per trovare un quarto giocatore si scrive a chi capita, e i contatti restano nei telefoni dello staff.</p></li>
+        <li><h3>Le promo partono alla cieca</h3><p>Un messaggio a tutti arriva anche a chi gioca solo nel weekend o non ha dato il consenso.</p></li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- Come funziona -->
+  <section class="section section--tint" id="come-funziona">
+    <div class="wrap">
+      <div class="section__head">
+        <h2>Si parte dal form e dalla dashboard</h2>
+        <p>Nessun gestionale nuovo da imparare. Il ricontatto arriva quando ti serve.</p>
+      </div>
+      <ol class="steps">
+        <li>
+          <figure class="photo photo--std photo--todo"><div><b>Foto 3</b>Un giocatore compila il questionario sul telefono a bordo campo. Serve il consenso di chi è ritratto.</div></figure>
+          <h3>Condividi il form</h3>
+          <p>Mandi il link ai tuoi giocatori. Rispondono da telefono: livello, orari, tipo di partita e consenso a essere ricontattati.</p>
+        </li>
+        <li>
+          <figure class="photo photo--std photo--todo"><div><b>Foto 4</b>La dashboard su laptop o tablet nella segreteria, con dati demo e senza nomi veri.</div></figure>
+          <h3>Leggi la dashboard</h3>
+          <p>Le risposte confluiscono in un solo posto. Collegamento al gestionale di prenotazione: <mark class="todo">[VERIFY]</mark></p>
+        </li>
+        <li>
+          <figure class="photo photo--std photo--todo"><div><b>Foto 5</b>Telefono con la chat WhatsApp aperta, sullo sfondo i campi. Nessun numero o nome leggibile.</div></figure>
+          <h3>Contatta chi ti serve</h3>
+          <p>Scegli chi coinvolgere. Con Pro il click apre WhatsApp: il messaggio lo scrivi e lo invii tu.</p>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- Per chi è -->
+  <section class="section" id="per-chi">
+    <div class="wrap split">
+      <div class="section__head"><h2>Cosa cambia per chi lo usa e per chi decide</h2></div>
+      <div>
+        <div class="tabs" role="tablist" aria-label="Ruolo">
+          <button class="tab" role="tab" id="tab-staff" aria-selected="true" aria-controls="panel-staff">Gestore e segreteria</button>
+          <button class="tab" role="tab" id="tab-owner" aria-selected="false" aria-controls="panel-owner" tabindex="-1">Titolare</button>
+        </div>
+        <div role="tabpanel" id="panel-staff" aria-labelledby="tab-staff">
+          <ul class="benefits">
+            <li><b>Meno ricerche a mano</b><span>Sai chi cerca un match e a che ora, senza scorrere chat e fogli.</span></li>
+            <li><b>WhatsApp già aperto</b><span>Un click sul giocatore e sei nella conversazione.</span></li>
+            <li><b>Messaggi mirati</b><span>Scrivi solo a chi ha dato il consenso e cerca quel tipo di partita.</span></li>
+          </ul>
+        </div>
+        <div role="tabpanel" id="panel-owner" aria-labelledby="tab-owner" hidden>
+          <ul class="benefits">
+            <li><b>I dati restano del club</b><span>Il database dei giocatori è tuo, non dipende dal telefono di un dipendente.</span></li>
+            <li><b>Si parte a costo zero</b><span>Free è gratuito. Paghi Pro solo se ti serve il ricontatto. Prezzo: <mark class="todo">[VERIFY]</mark></span></li>
+            <li><b>Decisioni con i numeri</b><span>Vedi fasce orarie e livelli più richiesti prima di organizzare tornei e corsi.</span></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Recensioni e dati -->
+  <section class="section section--tint" id="recensioni">
+    <div class="wrap">
+      <div class="section__head">
+        <h2>Cosa dicono i centri</h2>
+        <p>Qui vanno recensioni vere, con il nome del centro e il permesso di chi le ha scritte.</p>
+      </div>
+      <div class="quotes">
+        <figure><blockquote>“Testo della recensione” <mark class="todo">[VERIFY]</mark></blockquote><figcaption>Nome del centro, città <mark class="todo">[VERIFY]</mark></figcaption></figure>
+        <figure><blockquote>“Testo della recensione” <mark class="todo">[VERIFY]</mark></blockquote><figcaption>Nome del centro, città <mark class="todo">[VERIFY]</mark></figcaption></figure>
+        <figure><blockquote>“Testo della recensione” <mark class="todo">[VERIFY]</mark></blockquote><figcaption>Nome del centro, città <mark class="todo">[VERIFY]</mark></figcaption></figure>
+      </div>
+      <dl class="facts">
+        <div><dt>Ricontatto solo con consenso</dt><dd>Il pulsante WhatsApp è per chi ha accettato di essere contattato.</dd></div>
+        <div><dt>Privacy e GDPR</dt><dd><mark class="todo">[VERIFY]</mark></dd></div>
+        <div><dt>Dove sono conservati i dati</dt><dd><mark class="todo">[VERIFY]</mark></dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <!-- Piani -->
+  <section class="section" id="piani">
+    <div class="wrap">
+      <div class="section__head"><h2>Parti gratis, passa a Pro quando vuoi riscrivere ai giocatori</h2></div>
+      <div class="plans">
+        <article class="plan">
+          <h3>Free</h3>
+          <p class="muted">Per conoscere il tuo club.</p>
+          <p class="plan__price">€0 <small>per sempre</small></p>
+          <ul><li>Form di raccolta giocatori</li><li>Dashboard del centro</li><li>Statistiche su livello, orari e preferenze</li></ul>
+          <a class="btn" href="#contatti">Inizia con Free</a>
+        </article>
+        <article class="plan plan--pro">
+          <h3>Pro</h3>
+          <p class="muted">Dal dato al prossimo match.</p>
+          <p class="plan__price"><mark class="todo">[VERIFY]</mark> <small>prezzo</small></p>
+          <ul><li>Tutto quello che c'è in Free</li><li>Contatti dei giocatori che hanno dato il consenso</li><li>Chat WhatsApp aperta con un click</li><li>Contatti per partite e promozioni</li></ul>
+          <a class="btn btn--lime" href="#contatti">Parla con noi di Pro</a>
+        </article>
+      </div>
+      <p class="plans__note">Prova guidata o periodo pilota: <mark class="todo">[VERIFY]</mark></p>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section class="section section--tint" id="faq">
+    <div class="wrap split">
+      <div class="section__head"><h2>Le domande che ci fanno prima di partire</h2></div>
+      <div class="faq">
+        <details><summary>WhatsApp invia messaggi in automatico?</summary><p>No. Il click apre la conversazione con il giocatore. Il testo lo scegli e lo invii tu.</p></details>
+        <details><summary>Chi posso contattare con Pro?</summary><p>Solo i giocatori che nel form hanno dato il consenso al ricontatto. Gli altri non compaiono tra i contatti.</p></details>
+        <details><summary>Cosa resta gratis, e fino a quando?</summary><p>Form, dashboard e statistiche sono nel piano Free, senza costo. Eventuali limiti di giocatori o di tempo: <mark class="todo">[VERIFY]</mark></p></details>
+        <details><summary>Devo cambiare il sistema di prenotazione?</summary><p>No, form e dashboard funzionano da soli. Un collegamento con il tuo gestionale: <mark class="todo">[VERIFY]</mark></p></details>
+        <details><summary>Come vengono trattati i dati dei giocatori?</summary><p>Il centro li raccoglie con un'informativa e un consenso chiari. Ruoli privacy, contratto e luogo di conservazione: <mark class="todo">[VERIFY]</mark></p></details>
+      </div>
+    </div>
+  </section>
+
+  <!-- Contatti -->
+  <section class="section contact" id="contatti">
+    <div class="wrap contact__grid">
+      <div>
+        <div class="section__head">
+          <h2>Scrivici: ti spieghiamo come funziona nel tuo centro</h2>
+          <p>Lasciaci nome, centro ed email e ti ricontattiamo. Tempi di risposta: <mark class="todo">[VERIFY]</mark></p>
+        </div>
+        <figure class="photo photo--std photo--todo"><div><b>Foto 6</b>Il titolare o lo staff del centro, al banco o a bordo campo. Serve il consenso di chi è ritratto.</div></figure>
+      </div>
+      <form class="form" id="contact-form" novalidate>
+        <label for="nome">Il tuo nome<input id="nome" name="nome" autocomplete="name" required></label>
+        <label for="centro">Nome del centro<input id="centro" name="centro" autocomplete="organization" required></label>
+        <label for="email">Email<input id="email" name="email" type="email" autocomplete="email" required></label>
+        <button class="btn" type="submit">Contattaci</button>
+        <p class="form__status" id="form-status" role="status">Anteprima: il modulo non invia dati. Va collegato a un destinatario o a un CRM. <mark class="todo">[VERIFY]</mark></p>
+      </form>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">© Domus T91. Pensato per i centri padel. Ragione sociale e P. IVA: <mark class="todo">[VERIFY]</mark></div>
+</footer>
+
+<script>
+/* Tab "Gestore / Titolare" */
+const tabs = [...document.querySelectorAll('.tab')];
+function selectTab(index) {
+  tabs.forEach((tab, i) => {
+    const active = i === index;
+    tab.setAttribute('aria-selected', active);
+    tab.tabIndex = active ? 0 : -1;
+    document.getElementById(tab.getAttribute('aria-controls')).hidden = !active;
+  });
+  tabs[index].focus();
+}
+tabs.forEach((tab, i) => {
+  tab.addEventListener('click', () => selectTab(i));
+  tab.addEventListener('keydown', e => {
+    if (e.key === 'ArrowRight') selectTab((i + 1) % tabs.length);
+    if (e.key === 'ArrowLeft') selectTab((i + tabs.length - 1) % tabs.length);
+  });
+});
+
+/* Modulo contatti: per ora solo controllo dei campi, nessun invio */
+const form = document.getElementById('contact-form');
+const status = document.getElementById('form-status');
+form.addEventListener('submit', e => {
+  e.preventDefault();
+  status.textContent = form.checkValidity()
+    ? 'Ricevuto, grazie. (Anteprima: nessun dato è stato inviato.)'
+    : 'Controlla nome, centro ed email: servono tutti e tre.';
+});
+</script>
+</body>
+</html>
